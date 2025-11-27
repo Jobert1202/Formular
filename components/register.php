@@ -1,52 +1,41 @@
 <?php
 session_start();
-require 'config.php'; // připojení k DB
+require __DIR__ . "/config.php";
 
 $errors = [];
-$success = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $jmeno = trim($_POST['username'] ?? '');
-    $password = trim($_POST['password'] ?? '');
-    $confirm = trim($_POST['confirm_password'] ?? '');
-    $terms = $_POST['terms'] ?? '';
+    $heslo = trim($_POST['password'] ?? '');
+    $potvrzeni = trim($_POST['confirm_password'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $terms = isset($_POST['terms']);
 
-    // Validace
-    if (empty($jmeno) || !preg_match('/^[a-zA-Z0-9]{3,20}$/', $jmeno)) {
-        $errors[] = "Jméno musí být alfanumerické a 3-20 znaků.";
-    }
+    // validace
+    if ($jmeno === '' || !preg_match('/^[a-zA-Z0-9]{3,20}$/', $jmeno)) $errors[] = "Jméno musí být 3–20 znaků a alfanumerické.";
+    if (strlen($heslo) < 6) $errors[] = "Heslo musí mít min. 6 znaků.";
+    if ($heslo !== $potvrzeni) $errors[] = "Hesla se neshodují.";
+    if (!$terms) $errors[] = "Musíte souhlasit s podmínkami.";
 
-    if (empty($password) || strlen($password) < 6) {
-        $errors[] = "Heslo musí mít alespoň 6 znaků.";
-    }
-
-    if ($password !== $confirm) {
-        $errors[] = "Hesla se neshodují.";
-    }
-
-    if (!$terms) {
-        $errors[] = "Musíte souhlasit s podmínkami.";
-    }
-
-    // Kontrola duplicity
+    // kontrola duplicity
     if (empty($errors)) {
         $stmt = $pdo->prepare("SELECT id FROM uzivatele WHERE jmeno = ?");
         $stmt->execute([$jmeno]);
-        if ($stmt->rowCount() > 0) {
-            $errors[] = "Toto jméno je již použito.";
-        }
+        if ($stmt->rowCount() > 0) $errors[] = "Jméno je již obsazeno.";
     }
 
-    // Vložení do DB
     if (empty($errors)) {
-        $hash = password_hash($password, PASSWORD_DEFAULT); // hash hesla
-        $stmt = $pdo->prepare("INSERT INTO uzivatele (jmeno, password) VALUES (?, ?)");
-        if ($stmt->execute([$jmeno, $hash])) {
-            $success = "Registrace úspěšná! Můžete se přihlásit.";
-            $_POST = [];
-        } else {
-            $errors[] = "Něco se pokazilo. Zkuste to prosím znovu.";
-        }
+        $hash = password_hash($heslo, PASSWORD_DEFAULT);
+        $stmt = $pdo->prepare("INSERT INTO uzivatele (jmeno, password, email) VALUES (?, ?, ?)");
+        $stmt->execute([$jmeno, $hash, $email]);
+
+        $_SESSION['user_id'] = $pdo->lastInsertId();
+        $_SESSION['username'] = $jmeno;
+        header("Location: ../dashboard.php");
+        exit;
     }
+
+    $_SESSION['errors'] = $errors;
+    header("Location: ../index.php");
+    exit;
 }
-?>

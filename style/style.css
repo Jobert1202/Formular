@@ -116,3 +116,22 @@ button:hover{background-color:#e33d4a;}
     font-size:14px;
     text-align:center;
 }
+
+.error-box {
+    background: #441111;
+    border: 1px solid #aa3333;
+    padding: 10px;
+    color: #ffaaaa;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.success-box {
+    background: #113311;
+    border: 1px solid #33aa33;
+    padding: 10px;
+    color: #aaffaa;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
