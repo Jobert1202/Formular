@@ -85,7 +85,7 @@ input:focus{border:1px solid #ff4655;outline:none;}
 .form-control a:hover{color:#fff;text-decoration:underline;}
 
 button {
-    width: 100%; /* tlačítko zabere celou šířku formuláře */
+    width: 100%; 
     background-color: #ff4655;
     color: #fff;
     padding: 12px;
@@ -95,7 +95,6 @@ button {
     cursor: pointer;
     transition: 0.2s;
 }
-
 
 button:hover{background-color:#e33d4a;}
 
@@ -135,3 +134,17 @@ button:hover{background-color:#e33d4a;}
     margin-bottom: 15px;
 }
 
+.form-footer{
+    font-size:14px;
+    text-align:center;
+}
+
+.form-footer a{
+    color:#ff4655;
+    text-decoration:none;
+}
+
+.form-footer a:hover{
+    color:#fff;
+    text-decoration:underline;
+}

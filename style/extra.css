@@ -1,0 +1,41 @@
+body.dashboard, body.profile{
+    background: linear-gradient(135deg,#0d0d0d,#1a1a1a);
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    color:#fff;
+    margin:0;
+    padding:0;
+}
+
+header{
+    background:#1f1f2d;
+    padding:20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:0 0 10px rgba(0,0,0,0.5);
+}
+
+header h1{margin:0;font-size:24px;}
+header nav a{
+    color:#ff4655;
+    text-decoration:none;
+    margin-left:20px;
+}
+header nav a:hover{color:#fff;}
+
+.main-content{
+    padding:40px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+.card{
+    background:#1f1f2d;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 0 15px rgba(0,0,0,0.5);
+}
+
+.card h2{margin:0 0 10px 0;}
+.card p{margin:0;}

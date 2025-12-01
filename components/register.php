@@ -1,41 +1,34 @@
 <?php
 session_start();
-require __DIR__ . "/config.php";
-
-$errors = [];
+require 'config.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $jmeno = trim($_POST['username'] ?? '');
-    $heslo = trim($_POST['password'] ?? '');
-    $potvrzeni = trim($_POST['confirm_password'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $terms = isset($_POST['terms']);
+    $username = trim($_POST['username']);
+    $password = $_POST['password'];
+    $confirm = $_POST['confirm'];
 
-    // validace
-    if ($jmeno === '' || !preg_match('/^[a-zA-Z0-9]{3,20}$/', $jmeno)) $errors[] = "Jméno musí být 3–20 znaků a alfanumerické.";
-    if (strlen($heslo) < 6) $errors[] = "Heslo musí mít min. 6 znaků.";
-    if ($heslo !== $potvrzeni) $errors[] = "Hesla se neshodují.";
-    if (!$terms) $errors[] = "Musíte souhlasit s podmínkami.";
+    $errors = [];
 
-    // kontrola duplicity
-    if (empty($errors)) {
-        $stmt = $pdo->prepare("SELECT id FROM uzivatele WHERE jmeno = ?");
-        $stmt->execute([$jmeno]);
-        if ($stmt->rowCount() > 0) $errors[] = "Jméno je již obsazeno.";
-    }
+    if (!preg_match('/^[a-zA-Z0-9]+$/', $username)) $errors[] = 'Username musí být alfanumerický';
+    if (strlen($password) < 6) $errors[] = 'Heslo musí mít alespoň 6 znaků';
+    if ($password !== $confirm) $errors[] = 'Hesla se neshodují';
 
-    if (empty($errors)) {
-        $hash = password_hash($heslo, PASSWORD_DEFAULT);
-        $stmt = $pdo->prepare("INSERT INTO uzivatele (jmeno, password, email) VALUES (?, ?, ?)");
-        $stmt->execute([$jmeno, $hash, $email]);
+    $stmt = $pdo->prepare("SELECT id FROM uzivatele WHERE jmeno=?");
+    $stmt->execute([$username]);
+    if ($stmt->fetch()) $errors[] = 'Uživatel již existuje';
 
-        $_SESSION['user_id'] = $pdo->lastInsertId();
-        $_SESSION['username'] = $jmeno;
-        header("Location: ../dashboard.php");
+    if ($errors) {
+        $_SESSION['errors'] = $errors;
+        header('Location: ../index.php');
         exit;
     }
 
-    $_SESSION['errors'] = $errors;
-    header("Location: ../index.php");
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+    $stmt = $pdo->prepare("INSERT INTO uzivatele (jmeno, password) VALUES (?, ?)");
+    $stmt->execute([$username, $hash]);
+
+    $_SESSION['success'] = 'Registrace úspěšná, můžete se přihlásit';
+    header('Location: ../login.php');
     exit;
 }
+?>

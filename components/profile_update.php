@@ -1,50 +1,37 @@
 <?php
 session_start();
 require 'config.php';
-if(!isset($_SESSION['user_id'])) header("Location: ../login.php");
+if (!isset($_SESSION['user_id'])) { header('Location: ../login.php'); exit; }
 
-$user_id = $_SESSION['user_id'];
-$jmeno = trim($_POST['jmeno'] ?? '');
-$email = trim($_POST['email'] ?? '');
-$heslo = trim($_POST['password'] ?? '');
-$avatar = $_FILES['avatar'] ?? null;
+$uid = $_SESSION['user_id'];
 
-$errors = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim($_POST['username']);
+    $password = $_POST['password'] ?? '';
+    $avatar = $_POST['avatar'] ?? '';
 
-if($jmeno==='') $errors[] = "Nick nesmí být prázdný.";
+    $errors = [];
+    if ($username && !preg_match('/^[a-zA-Z0-9]+$/', $username)) $errors[] = 'Username musí být alfanumerický';
 
-if(empty($errors)){
-    $params = [];
-    $sql = "UPDATE uzivatele SET jmeno = ?, email = ?";
-    $params[] = $jmeno;
-    $params[] = $email;
-
-    if($heslo!=='') {
-        $hash = password_hash($heslo, PASSWORD_DEFAULT);
-        $sql .= ", password = ?";
-        $params[] = $hash;
+    if ($errors) {
+        $_SESSION['errors'] = $errors;
+        header('Location: ../profile.php');
+        exit;
     }
 
-    // avatar upload
-    if($avatar && $avatar['error']==0){
-        $ext = pathinfo($avatar['name'], PATHINFO_EXTENSION);
-        $filename = 'img/avatars/'.uniqid().'.'.$ext;
-        move_uploaded_file($avatar['tmp_name'], '../'.$filename);
-        $sql .= ", avatar = ?";
-        $params[] = $filename;
+    if ($password) {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = $pdo->prepare("UPDATE uzivatele SET jmeno=?, password=?, avatar=? WHERE id=?");
+        $stmt->execute([$username, $hash, $avatar, $uid]);
+    } else {
+        $stmt = $pdo->prepare("UPDATE uzivatele SET jmeno=?, avatar=? WHERE id=?");
+        $stmt->execute([$username, $avatar, $uid]);
     }
 
-    $sql .= " WHERE id = ?";
-    $params[] = $user_id;
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
-
-    $_SESSION['username'] = $jmeno;
-    header("Location: ../dashboard.php");
-    exit;
-} else {
-    $_SESSION['errors'] = $errors;
-    header("Location: ../profile.php");
+    $_SESSION['username'] = $username;
+    $_SESSION['avatar'] = $avatar;
+    $_SESSION['success'] = 'Profil aktualizován';
+    header('Location: ../profile.php');
     exit;
 }
+?>
